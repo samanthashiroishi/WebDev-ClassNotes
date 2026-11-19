@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Dessert Counter</title>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <main class="page">
+
+    <div class="topline">
+      <span id="shopName"></span>
+      <span id="edition"></span>
+    </div>
+
+    <header>
+      <h1 id="pageTitle"></h1>
+      <p class="intro" id="intro"></p>
+    </header>
+
+    <article class="dessert-card">
+
+      <div class="card-top">
+        <span id="selectionNumber"></span>
+        <span id="availabilityLabel"></span>
+      </div>
+
+      <div class="dessert-content">
+
+        <p class="category" id="category"></p>
+        <h2 id="dessertName"></h2>
+        <p class="description" id="description"></p>
+
+        <section class="details">
+          <div>
+            <p class="detail-label">Preparation</p>
+            <div class="detail-value" id="prepTime"></div>
+          </div>
+
+          <div>
+            <p class="detail-label">Price</p>
+            <div class="detail-value" id="price"></div>
+          </div>
+
+          <div>
+            <p class="detail-label">Servings left</p>
+            <div class="detail-value" id="servingsLeft"></div>
+          </div>
+        </section>
+
+        <section>
+          <h3 class="section-heading">Ingredients</h3>
+          <ul class="ingredients" id="ingredients"></ul>
+        </section>
+
+        <p class="occasion" id="occasion"></p>
+
+
+        <div id="dessertDetails"></div>
+
+
+
+        <section class="customer">
+          <label for="customerName">ORDER NAME</label>
+          <input
+            type="text"
+            id="customerName"
+            placeholder="Enter your name..."
+          >
+          <p id="customerGreeting"></p>
+        </section>
+
+        <section class="order">
+          <h3 class="section-heading">Your order</h3>
+
+          <div class="quantity-row">
+            <span>Quantity</span>
+
+            <div class="quantity-controls">
+              <button type="button" id="minusButton" class="quantity-button">−</button>
+              <span id="quantity"></span>
+              <button type="button" id="plusButton" class="quantity-button">+</button>
+            </div>
+          </div>
+
+          <div class="order-row">
+            <span id="orderDescription"></span>
+            <span id="subtotal"></span>
+          </div>
+
+          <div class="order-row">
+            <span>Service fee (8%)</span>
+            <span id="serviceFee"></span>
+          </div>
+
+          <div class="order-row">
+            <span id="discountLabel"></span>
+            <span id="discount"></span>
+          </div>
+
+          <div class="order-row total">
+            <span>Total</span>
+            <span id="total"></span>
+          </div>
+        </section>
+
+        <p class="status" id="status"></p>
+
+        <button type="button" id="regenerateButton" class="regenerate-button">
+          Discover another dessert
+        </button>
+
+        <button id="clearSavedButton">Start fresh</button>
+
+      </div>
+    </article>
+
+    <footer id="footer"></footer>
+
+  </main>
+
+  <script>
+/*
+Part B:
+After reloading the page, the dessert's properties were saved,
+but the servingsLeft() method was missing. Since JSON.stringify()
+does not save functions, I used restoreDessert() to add
+the method back after getting the saved object.
+*/
+
+
+
+    /* ---------- Arrays of dessert information ---------- */
+
+
+const desserts = [
+{
+  name: "Strawberry Shortcake",
+  category: "Seasonal Favorite",
+  description: "Fresh strawberries layered with soft vanilla cake and cream.",
+  ingredients: ["strawberries", "vanilla cake", "whipped cream"],
+  price: 8.5,
+  prepTime: 15,
+  isFeatured: true,
+  capacity: 45,
+  servingsSold: 28,
+  garnish: "Seasonal fruit",
+  occasion: "A summer afternoon",
+  tagline: "A little sweetness goes a long way",
+
+  details: {
+  Flavor: "Sweet and fruity",
+  Texture: "Soft and creamy",
+  Origin: "Classic American dessert",
+  Allergens: "Contains dairy and wheat",
+},
+
+  servingsLeft: function() {
+    return this.capacity - this.servingsSold;
+  }
+},
+
+{
+  name: "Lemon Meringue Tart",
+  category: "Tarts & Pastries",
+  description: "A buttery pastry shell filled with lemon curd and toasted meringue.",
+ingredients: ["Lemon curd", "Butter pastry", "Egg whites", "Vanilla"],
+  price: 7.75,
+  prepTime: 45,
+  isFeatured: true,
+  capacity: 40,
+  servingsSold: 30,
+  garnish: "Fresh mint",
+  occasion: "A sweet treat to brighten your day.",
+  tagline: "Handmade with love.",
+
+  details: {
+  Flavor: "Bright and tangy",
+  Texture: "Crisp and fluffy",
+  Origin: "Traditional French pastry"
+},
+
+  servingsLeft: function() {
+    return this.capacity - this.servingsSold;
+  }
+},
+
+{
+  name: "Matcha Pudding",
+  category: "Japanese Favorites",
+  description: "A silky, lightly sweetened matcha pudding with a smooth and delicate texture.",
+  ingredients: ["Matcha powder", "Milk", "Sugar", "Gelatin"],
+  price: 6.5,
+  prepTime: 25,
+  isFeatured: true,
+  capacity: 35,
+  servingsSold: 18,
+  garnish: "Sweetened red beans",
+  occasion: "A relaxing afternoon treat.",
+  tagline: "A little moment of calm.",
+
+  details: {
+  Flavor: "Earthy and lightly sweet",
+  Texture: "Silky and smooth",
+  Origin: "Japanese-inspired dessert"
+},
+
+  servingsLeft: function() {
+    return this.capacity - this.servingsSold;
+  }
+},
+
+{
+  name: "Chocolate Hazelnut Tart",
+  category: "Tarts & Pastries",
+  description: "A crisp chocolate pastry shell filled with rich chocolate ganache and roasted hazelnuts.",
+  ingredients: ["Dark chocolate", "Hazelnuts", "Butter pastry", "Heavy cream"],
+  price: 9.25,
+  prepTime: 50,
+  isFeatured: true,
+  capacity: 30,
+  servingsSold: 24,
+  garnish: "Crushed toasted hazelnuts",
+  occasion: "An indulgent after-dinner dessert.",
+  tagline: "For the love of chocolate.",
+
+  details: {
+  Flavor: "Rich and nutty",
+  Texture: "Crisp and creamy",
+  Origin: "French-inspired pastry"
+},
+
+  servingsLeft: function() {
+    return this.capacity - this.servingsSold;
+  }
+},
+
+{
+  name: "Vanilla Bean Panna Cotta",
+  category: "Creamy Classics",
+  description: "A delicate Italian cream dessert infused with vanilla bean and served with a light fruit topping.",
+  ingredients: ["Heavy cream", "Vanilla bean", "Sugar", "Gelatin"],
+  price: 7.5,
+  prepTime: 20,
+  isFeatured: false,
+  capacity: 42,
+  servingsSold: 16,
+  garnish: "Fresh berry compote",
+  occasion: "A light finish to a lovely meal.",
+  tagline: "Simple ingredients, timeless sweetness.",
+
+  details: {
+  Flavor: "Delicate and sweet",
+  Texture: "Silky and velvety",
+  Origin: "Traditional Italian dessert"
+},
+
+  servingsLeft: function() {
+    return this.capacity - this.servingsSold;
+  }
+},
+
+{
+  name: "Black Sesame Cheesecake",
+  category: "Japanese Favorites",
+  description: "A creamy cheesecake with a nutty black sesame flavor and a buttery biscuit crust.",
+  ingredients: ["Black sesame paste", "Cream cheese", "Eggs", "Biscuit crumbs"],
+  price: 8.75,
+  prepTime: 55,
+  isFeatured: false,
+  capacity: 32,
+  servingsSold: 21,
+  garnish: "Toasted black sesame seeds",
+  occasion: "A cozy evening dessert.",
+  tagline: "A little unexpected, a lot delicious.",
+
+  details: {
+  Flavor: "Toasted and nutty",
+  Texture: "Dense and creamy",
+  Origin: "Japanese-inspired cheesecake"
+},
+
+  servingsLeft: function() {
+    return this.capacity - this.servingsSold;
+  }
+}
+]
+
+
+
+    const garnishes = [
+      "Seasonal fruit",
+      "Toasted almonds",
+      "Edible flowers",
+      "Candied citrus",
+      "Chocolate shavings"
+    ];
+
+    const occasions = [
+      "A little something for a slow afternoon.",
+      "Best enjoyed with a cup of tea and good company.",
+      "An ideal ending to a long dinner.",
+      "A sweet treat to brighten your day."
+    ];
+
+    const taglines = [
+      "Handmade with love.",
+      "A little sweetness goes a long way.",
+      "Something lovely for the day.",
+      "A small treat, just because."
+    ];
+
+    const accentColors = [
+      "#9b5360",
+      "#8b684e",
+      "#73816a",
+      "#a77d62",
+      "#77647f"
+    ];
+
+
+    /* ---------- Random selection functions ---------- */
+
+    function pickRandom(list) {
+      const index = Math.floor(Math.random() * list.length);
+      return list[index];
+    }
+
+    function randomBetween(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    /* ---------- HELPER FUNCTION ---------- */
+    function restoreDessert(dessert) {
+        dessert.servingsLeft = function() {
+            return this.capacity - this.servingsSold;
+        };
+        return dessert
+    }
+
+
+    /* ---------- STATE ---------- */
+
+// STATE
+const savedDessert = localStorage.getItem("savedDessert"); //checks whether dessert has been saved
+
+let currentDessert = savedDessert
+  ? restoreDessert(JSON.parse(savedDessert))
+  : pickRandom(desserts);
+
+let quantity = 1;
+let customerName = "";
+let isMember = Math.random() < 0.4;
+let selectionNumber = randomBetween(1,99);
+
+
+    /* ---------- Generate a new selection ---------- */
+
+function generateDessert() {
+  currentDessert = pickRandom(desserts);
+
+  localStorage.setItem("savedDessert", JSON.stringify(currentDessert));
+
+  quantity = 1;
+  selectionNumber = randomBetween(1, 99);
+
+  document.documentElement.style.setProperty(
+    "--accent",
+    pickRandom(accentColors)
+  );
+
+  render();
+}
+
+
+/* ---------- SHOP INFO ---------- */
+
+const shopInfo = {
+  name: "The Dessert Counter",
+  edition: "A daily selection",
+  pageTitle: "Something Sweet",
+  selectionLabel: "Today's selection",
+  availableLabel: "Available",
+  soldOutLabel: "Sold out",
+  customerPrompt: "Your order is waiting to be personalized.",
+  memberDiscount: "Member discount",
+  memberDiscountRate: "Member discount (10%)",
+  footerLabel: "The Dessert Counter",
+  serviceRate: 0.08
+};
+
+
+/* ---------- RENDER ---------- */
+
+function render() {
+
+  /* Calculations */
+
+  const price = currentDessert.price;
+  const serviceRate = shopInfo.serviceRate;
+
+  const servingsLeft = currentDessert.servingsLeft();
+
+  const isSoldOut = servingsLeft === 0;
+  const isAlmostSoldOut = servingsLeft > 0 && servingsLeft <= 8;
+
+  const isPremium = currentDessert.price >= 9;
+
+  const maxQuantity = Math.min(8, servingsLeft);
+
+  const subtotal = price * quantity;
+  const serviceFee = subtotal * serviceRate;
+  const discount = isMember ? subtotal * 0.10 : 0;
+  const total = subtotal + serviceFee - discount;
+
+  const averagePrice = Math.round(
+    desserts.reduce((sum, item) => sum + item.price, 0) / desserts.length
+  );
+
+
+  /* Determine availability message */
+
+  let status;
+
+  if (isSoldOut) {
+    status = "Sorry, today's selection has sold out.";
+  }
+  else if (isAlmostSoldOut) {
+    status = `Almost gone! Only ${servingsLeft} servings remain.`;
+  }
+  else {
+    status = `Available today. ${servingsLeft} servings remaining.`;
+  }
+
+
+  /* Build ingredients list */
+
+  const ingredientList = [...currentDessert.ingredients, currentDessert.garnish];
+
+  let ingredientsHTML = "";
+
+  for (let i = 0; i < ingredientList.length; i++) {
+    const stripe = i % 2 === 0 ? "stripe" : "";
+    const highlight = i === ingredientList.length - 1 ? "highlight" : "";
+
+    ingredientsHTML += `
+      <li class="${stripe} ${highlight}">
+        ${ingredientList[i]}
+      </li>
+    `;
+  }
+
+  /* dessert details */
+  let detailsHTML = "";
+
+for (let key of Object.keys(currentDessert.details)) {
+  detailsHTML += `
+    <div>
+      <strong>${key}</strong>
+      <p>${currentDessert.details[key]}</p>
+    </div>
+  `;
+}
+
+
+
+  /* Display information on the page */
+
+  document.querySelector("#shopName").textContent = shopInfo.name;
+  document.querySelector("#edition").textContent = shopInfo.edition;
+  document.querySelector("#pageTitle").textContent = shopInfo.pageTitle;
+  document.querySelector("#intro").textContent = currentDessert.tagline;
+
+  document.querySelector("#selectionNumber").textContent =
+    `${shopInfo.selectionLabel} · No. ${selectionNumber}`;
+
+  document.querySelector("#availabilityLabel").textContent =
+    isSoldOut ? shopInfo.soldOutLabel : shopInfo.availableLabel;
+
+  document.querySelector("#category").textContent =
+    isPremium
+      ? `${currentDessert.category} · Special selection`
+      : currentDessert.category;
+
+  document.querySelector("#dessertName").textContent = currentDessert.name;
+
+  document.querySelector("#description").textContent =
+    `${currentDessert.description} Finished with ${currentDessert.garnish.toLowerCase()}.`;
+
+  document.querySelector("#prepTime").textContent =
+    `${currentDessert.prepTime} min`;
+
+  document.querySelector("#price").textContent =
+    `$${currentDessert.price.toFixed(2)}`;
+
+  document.querySelector("#servingsLeft").textContent =
+    currentDessert.servingsLeft();
+
+  document.querySelector("#ingredients").innerHTML = ingredientsHTML;
+
+  document.querySelector("#occasion").textContent = currentDessert.occasion;
+
+  document.querySelector("#dessertDetails").innerHTML = detailsHTML;
+
+
+  /* Customer name */
+
+  document.querySelector("#customerGreeting").textContent =
+    customerName.trim() === ""
+      ? shopInfo.customerPrompt
+      : `A little something sweet for ${customerName.trim()}.`;
+
+
+  /* Order information */
+
+  document.querySelector("#quantity").textContent = quantity;
+
+  document.querySelector("#orderDescription").textContent =
+    `${quantity} × ${currentDessert.name}`;
+
+  document.querySelector("#subtotal").textContent =
+    `$${subtotal.toFixed(2)}`;
+
+  document.querySelector("#serviceFee").textContent =
+    `$${serviceFee.toFixed(2)}`;
+
+  document.querySelector("#discountLabel").textContent =
+    isMember ? shopInfo.memberDiscountRate : shopInfo.memberDiscount;
+
+  document.querySelector("#discount").textContent =
+    `-$${discount.toFixed(2)}`;
+
+  document.querySelector("#total").textContent =
+    `$${total.toFixed(2)}`;
+
+  document.querySelector("#status").textContent = status;
+
+  document.querySelector("#footer").textContent =
+    `${shopInfo.footerLabel} · Average dessert price $${averagePrice.toFixed(0)} · ${currentDessert.tagline}`;
+
+
+  /* Button limits */
+
+  document.querySelector("#minusButton").disabled =
+    quantity <= 1 || isSoldOut;
+
+  document.querySelector("#plusButton").disabled =
+    quantity >= maxQuantity || isSoldOut;
+
+  document.querySelector("#regenerateButton").disabled = false;
+
+}
+
+
+/* ---------- Sorted Desserts ---------- */
+// This sorts the desserts from most expensive to least expensive.
+
+// ...desserts makes a copy of the array
+// .sort() rearranges that copy based on price.
+const sortedDesserts = [...desserts].sort(function(a, b) {
+  return b.price - a.price;
+});
+
+// console.log(sortedDesserts);
+
+
+    /* ---------- Event listeners ---------- */
+
+document.querySelector("#plusButton").addEventListener("click", function() {
+
+  const servingsLeft = currentDessert.servingsLeft();
+  const maxQuantity = Math.min(8, servingsLeft);
+
+  if (quantity < maxQuantity) {
+    quantity = quantity + 1;
+    render();
+  }
+
+});
+
+
+    document.querySelector("#minusButton").addEventListener("click", function() {
+
+      if (quantity > 1) {
+        quantity = quantity - 1;
+        render();
+      }
+
+    });
+
+
+    document.querySelector("#regenerateButton").addEventListener("click", function() {
+      generateDessert();
+    });
+
+    document.querySelector("#clearSavedButton").addEventListener("click", function() {
+  localStorage.removeItem("savedDessert");
+
+  currentDessert = pickRandom(desserts);
+  quantity = 1;
+  selectionNumber = randomBetween(1, 99);
+
+  render();
+});
+
+
+    document.querySelector("#customerName").addEventListener("input", function(event) {
+      customerName = event.target.value;
+      render();
+    });
+
+
+    /* ---------- Initial page render ---------- */
+
+    render();
+
+  </script>
+
+</body>
+</html>
